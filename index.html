@@ -2,9 +2,68 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<!-- 1) Google Consent Mode v2: everything denied until the visitor chooses (must load BEFORE GTM) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('nb_consent') === 'granted') {
+      gtag('consent', 'update', {
+        ad_storage: 'granted', ad_user_data: 'granted',
+        ad_personalization: 'granted', analytics_storage: 'granted'
+      });
+    }
+  } catch (e) {}
+</script>
+<!-- 2) Google Tag Manager (container GTM-KRN2KX4N) -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KRN2KX4N"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<!-- End Google Tag Manager -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moving to the US or Ireland? Immigration Solicitors | Northbridge Immigration Law</title>
 <meta name="description" content="Planning a move to the US or Ireland? Book a consultation with Northbridge Immigration Law for clear, personal advice on visas, permits, residency and citizenship.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://frankasiemo1-ops.github.io/Northbridge-Immigration-Law/">
+<meta name="theme-color" content="#0f3a40">
+<!-- Open Graph / social sharing -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Northbridge Immigration Law">
+<meta property="og:title" content="Moving to the US or Ireland? | Northbridge Immigration Law">
+<meta property="og:description" content="Book a consultation for clear, personal advice on visas, permits, residency and citizenship in the US and Ireland.">
+<meta property="og:url" content="https://frankasiemo1-ops.github.io/Northbridge-Immigration-Law/">
+<meta property="og:locale" content="en_IE">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Moving to the US or Ireland? | Northbridge Immigration Law">
+<meta name="twitter:description" content="Fixed-fee immigration advice for moves to the US and Ireland. Book a consultation.">
+<!-- Structured data (schema.org) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LegalService",
+  "name": "Northbridge Immigration Law",
+  "description": "Immigration solicitors advising individuals, families and employers on moves to the US and Ireland: work permits, visas, family reunification, residency and citizenship.",
+  "url": "https://frankasiemo1-ops.github.io/Northbridge-Immigration-Law/",
+  "areaServed": ["IE", "US"],
+  "address": {"@type": "PostalAddress", "addressLocality": "Dublin", "addressCountry": "IE"},
+  "knowsAbout": ["Irish employment permits", "US business visas", "US family visas", "Family reunification", "Irish citizenship", "Naturalisation"],
+  "makesOffer": [
+    {"@type": "Offer", "name": "Eligibility check", "price": "149", "priceCurrency": "EUR"},
+    {"@type": "Offer", "name": "Full application review", "price": "395", "priceCurrency": "EUR"},
+    {"@type": "Offer", "name": "Family package", "price": "595", "priceCurrency": "EUR"}
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -121,6 +180,17 @@ footer p{margin:0 0 6px}
   .packages-row{grid-template-columns:1fr}
   .hero{padding:64px 0}
 }
+
+/* cookie consent banner */
+.cookie-banner{position:fixed;left:16px;right:16px;bottom:16px;z-index:1000;max-width:760px;margin:0 auto;background:var(--white);color:var(--text);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:8px;box-shadow:0 10px 30px rgba(15,58,64,.25);padding:20px 22px}
+.cookie-banner[hidden]{display:none}
+.cookie-banner .cookie-title{font:600 1.15rem "Newsreader",Georgia,serif;color:var(--navy);margin:0 0 6px}
+.cookie-banner p{margin:0 0 14px;font-size:.92rem;color:var(--muted)}
+.cookie-actions{display:flex;flex-wrap:wrap;gap:10px}
+.cookie-actions .btn{padding:10px 20px;font-size:.95rem}
+.btn-reject{background:var(--navy);color:var(--white)}
+.btn-reject:hover{background:var(--navy-2)}
+.link-btn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
 </style>
 </head>
 <body>
@@ -292,24 +362,70 @@ footer p{margin:0 0 6px}
   <div class="container">
     <p>&copy; <span id="year">2026</span> Northbridge Immigration Law, Dublin, Ireland. Educational campaign prototype.</p>
     <p>This page gives general information and is not legal advice. Outcomes depend on your individual circumstances.</p>
+    <p><button type="button" class="link-btn" id="cookieSettings">Cookie settings</button></p>
   </div>
 </footer>
+
+<!-- Cookie consent banner (GDPR / ePrivacy) -->
+<div class="cookie-banner" id="cookieBanner" role="dialog" aria-labelledby="cookie-title" aria-describedby="cookie-text" hidden>
+  <p class="cookie-title" id="cookie-title">Cookies on this site</p>
+  <p id="cookie-text">We use analytics cookies (Google Analytics) to understand how visitors use this page so we can improve it. They are only set if you accept. You can change your choice at any time using "Cookie settings" at the bottom of the page.</p>
+  <div class="cookie-actions">
+    <button type="button" class="btn" id="cookieAccept">Accept analytics</button>
+    <button type="button" class="btn btn-reject" id="cookieReject">Reject</button>
+  </div>
+</div>
 
 <script>
 document.getElementById("year").textContent = new Date().getFullYear();
 
-// Log CTA clicks (swap console.log for a real analytics call later)
+// ---------- Cookie consent (updates Google Consent Mode) ----------
+var banner = document.getElementById("cookieBanner");
+function readConsent(){ try { return localStorage.getItem("nb_consent"); } catch (e) { return null; } }
+function setConsent(granted){
+  var v = granted ? "granted" : "denied";
+  gtag("consent", "update", {
+    ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v
+  });
+  try { localStorage.setItem("nb_consent", v); } catch (e) {}
+  window.dataLayer.push({ event: "consent_update", consent_choice: v });
+  banner.hidden = true;
+}
+document.getElementById("cookieAccept").addEventListener("click", function(){ setConsent(true); });
+document.getElementById("cookieReject").addEventListener("click", function(){ setConsent(false); });
+document.getElementById("cookieSettings").addEventListener("click", function(){ banner.hidden = false; });
+if (!readConsent()) { banner.hidden = false; }
+
+// ---------- Custom event 1: CTA clicks -> dataLayer (GTM event "cta_click") ----------
 document.querySelectorAll("[data-cta]").forEach(function (el) {
   el.addEventListener("click", function () {
-    console.log("cta_click | location: " + el.dataset.cta + " | label: " + el.textContent.trim());
+    window.dataLayer.push({
+      event: "cta_click",
+      cta_location: el.dataset.cta,
+      cta_text: el.textContent.trim()
+    });
   });
 });
 
+// ---------- Extra event: package chosen -> dataLayer (GTM event "package_select") ----------
+document.querySelectorAll("[data-package]").forEach(function (el) {
+  el.addEventListener("click", function () {
+    window.dataLayer.push({ event: "package_select", package_name: el.dataset.package });
+  });
+});
+
+// ---------- Custom event 2: form submission -> dataLayer (GTM event "form_submit") ----------
 var form = document.getElementById("intakeForm");
 var statusEl = document.getElementById("formStatus");
 form.addEventListener("submit", function (e) {
   e.preventDefault();
   var name = document.getElementById("fullName").value.trim();
+  // No personal data (name/email) is sent to analytics - only the category.
+  window.dataLayer.push({
+    event: "form_submit",
+    form_id: "intakeForm",
+    matter_type: document.getElementById("matterType").value
+  });
   statusEl.textContent = "Thank you, " + name + ". Your inquiry has been recorded and we will reply within one business day.";
   form.reset();
 });
